@@ -285,20 +285,35 @@ extension PersistentStorage {
         // let searchPathDirectory = FileManager.SearchPathDirectory.applicationSupportDirectory
         // tvOS doesn't have access to document
         // macOS /Documents dir might be synced with iCloud
+        /*  custom_core : Amplitude configuration
         #if os(tvOS) || os(macOS)
             let searchPathDirectory = FileManager.SearchPathDirectory.cachesDirectory
         #else
             let searchPathDirectory = FileManager.SearchPathDirectory.documentDirectory
         #endif
 
+        */
+        let searchPathDirectory = FileManager.SearchPathDirectory.applicationSupportDirectory
+        // !custom_core
         let urls = fileManager.urls(for: searchPathDirectory, in: .userDomainMask)
         let docUrl = urls[0]
+        /*  custom_core : Amplitude configuration
         let storageUrl = docUrl.appendingPathComponent("amplitude/\(appPath ?? "")\(eventsFileKey)/")
         if createDirectory {
             // try to create it, will fail if already exists.
             // tvOS, watchOS regularly clear out data.
             try? FileManager.default.createDirectory(at: storageUrl, withIntermediateDirectories: true, attributes: nil)
         }
+        */
+        var storageUrl = docUrl.appendingPathComponent("amplitude/\(appPath ?? "")\(eventsFileKey)/")
+        if createDirectory {
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? FileManager.default.createDirectory(
+                at: storageUrl, withIntermediateDirectories: true, attributes: nil)
+            try? storageUrl.setResourceValues(values)
+        }
+        // !custom_core
         return storageUrl
     }
 
